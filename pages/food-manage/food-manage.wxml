@@ -1,0 +1,153 @@
+<view class="container">
+  <view class="header-info card">
+    <text class="info-title">食物类型管理</text>
+    <text class="info-desc">自定义您的食物库，设置热量值以便快速记录饮食</text>
+  </view>
+
+  <view class="search-bar card">
+    <input
+      class="search-input"
+      placeholder="搜索食物名称或分类..."
+      value="{{searchKeyword}}"
+      bindinput="onSearch"
+    />
+  </view>
+
+  <view class="add-section">
+    <button class="add-btn btn-danger" bindtap="showAddModal">+ 添加自定义食物</button>
+  </view>
+
+  <view class="category-filter" wx:if="{{categories.length > 0}}">
+    <scroll-view scroll-x class="category-scroll">
+      <view
+        class="category-item {{currentCategory === item ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="*this"
+        bindtap="filterCategory"
+        data-category="{{item}}"
+      >{{item}}</view>
+    </scroll-view>
+  </view>
+
+  <view class="food-list">
+    <view class="section-header" wx:if="{{defaultFoods.length > 0}}">
+      <text class="section-title">系统默认</text>
+      <text class="count-badge">{{defaultFoods.length}}种</text>
+    </view>
+
+    <view class="food-card card {{item.isDefault ? 'default' : ''}}" wx:for="{{defaultFoods}}" wx:key="_id">
+      <view class="food-main">
+        <view class="food-info">
+          <text class="food-name">{{item.name}}</text>
+          <text class="food-category-tag">{{item.category}}</text>
+        </view>
+        <view class="food-calories">
+          <text class="calorie-value">{{item.caloriesPer100g}}</text>
+          <text class="calorie-unit">kcal/100g</text>
+        </view>
+      </view>
+      <view class="food-detail">
+        <text class="detail-text">默认{{item.defaultAmount}}g / {{item.unit}}</text>
+      </view>
+      <view class="food-badge default-badge">默认</view>
+    </view>
+
+    <view class="section-header" wx:if="{{customFoods.length > 0}}" style="margin-top: 30rpx;">
+      <text class="section-title">我的自定义</text>
+      <text class="count-badge custom-count">{{customFoods.length}}种</text>
+    </view>
+
+    <view class="food-card card custom" wx:for="{{customFoods}}" wx:key="_id">
+      <view class="food-main">
+        <view class="food-info">
+          <text class="food-name">{{item.name}}</text>
+          <text class="food-category-tag custom-tag">{{item.category}}</text>
+        </view>
+        <view class="food-calories">
+          <text class="calorie-value custom-color">{{item.caloriesPer100g}}</text>
+          <text class="calorie-unit">kcal/100g</text>
+        </view>
+      </view>
+      <view class="food-detail">
+        <text class="detail-text">默认{{item.defaultAmount}}g / {{item.unit}}</text>
+      </view>
+      <view class="food-actions">
+        <text class="action-btn edit-btn" catchtap="editFood" data-item="{{item}}">编辑</text>
+        <text class="action-btn delete-btn" catchtap="deleteFood" data-id="{{item._id}}">删除</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredFoods.length === 0 && !loading}}">
+      <text class="empty-text">未找到匹配的食物</text>
+      <text class="empty-hint" wx:if="{{searchKeyword}}">尝试其他关键词，或添加自定义食物</text>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{showModal}}" bindtap="hideModal"></view>
+  
+  <view class="modal-content {{showModal ? 'show' : ''}}">
+    <view class="modal-header">
+      <text class="modal-title">{{editingId ? '编辑食物' : '添加自定义食物'}}</text>
+      <text class="close-btn" bindtap="hideModal">×</text>
+    </view>
+    
+    <view class="modal-body">
+      <view class="form-item">
+        <text class="form-label">食物名称 *</text>
+        <input
+          class="form-input"
+          placeholder="如：全麦面包、鸡胸肉等"
+          value="{{formData.name}}"
+          bindinput="onNameInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">分类 *</text>
+        <picker mode="selector" range="{{categoryOptions}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+          <view class="picker-display">{{categoryOptions[categoryIndex] || '请选择分类'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">每100g热量 (kcal) *</text>
+        <input
+          class="form-input"
+          type="digit"
+          placeholder="输入热量值"
+          value="{{formData.caloriesPer100g}}"
+          bindinput="onCaloriesInput"
+        />
+      </view>
+
+      <view class="form-row">
+        <view class="form-item half">
+          <text class="form-label">常用单位</text>
+          <input
+            class="form-input"
+            placeholder="如：碗、个、份"
+            value="{{formData.unit}}"
+            bindinput="onUnitInput"
+          />
+        </view>
+        <view class="form-item half">
+          <text class="form-label">默认份量(g)</text>
+          <input
+            class="form-input"
+            type="digit"
+            placeholder="如：200"
+            value="{{formData.defaultAmount}}"
+            bindinput="onAmountInput"
+          />
+        </view>
+      </view>
+    </view>
+
+    <view class="modal-footer">
+      <button class="cancel-btn" bindtap="hideModal">取消</button>
+      <button class="confirm-btn btn-danger" bindtap="submitForm" disabled="{{!canSubmit}}">
+        {{editingId ? '保存修改' : '添加'}}
+      </button>
+    </view>
+  </view>
+</view>

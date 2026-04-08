@@ -19,7 +19,8 @@ Page({
     },
     chartData: [],
     topExercises: [],
-    topFoods: []
+    topFoods: [],
+    loading: true
   },
 
   onLoad() {
@@ -35,79 +36,85 @@ Page({
     this.setData({ currentPeriod: period }, () => this.loadStats());
   },
 
-  loadStats() {
-    const { currentPeriod } = this.data;
-    const dates = this.getDateRange(currentPeriod);
+  async loadStats() {
+    try {
+      const { currentPeriod } = this.data;
+      const dates = this.getDateRange(currentPeriod);
 
-    let totalIntake = 0;
-    let totalBurn = 0;
-    let exerciseCount = 0;
-    let dietCount = 0;
-    const chartData = [];
-    const exerciseMap = {};
-    const foodMap = {};
+      let totalIntake = 0;
+      let totalBurn = 0;
+      let exerciseCount = 0;
+      let dietCount = 0;
+      const chartData = [];
+      const exerciseMap = {};
+      const foodMap = {};
 
-    dates.forEach(date => {
-      const dietRecords = storage.getDietRecords(date);
-      const exerciseRecords = storage.getExerciseRecords(date);
+      for (const date of dates) {
+        const [dietRecords, exerciseRecords] = await Promise.all([
+          storage.getDietRecords(date),
+          storage.getExerciseRecords(date)
+        ]);
 
-      let dayIntake = 0;
-      let dayBurn = 0;
+        let dayIntake = 0;
+        let dayBurn = 0;
 
-      dietRecords.forEach(record => {
-        dayIntake += record.calories || 0;
-        dietCount++;
-        foodMap[record.name] = (foodMap[record.name] || 0) + 1;
-      });
-
-      exerciseRecords.forEach(record => {
-        dayBurn += record.calories || 0;
-        exerciseCount++;
-        exerciseMap[record.typeName] = (exerciseMap[record.typeName] || 0) + 1;
-      });
-
-      totalIntake += dayIntake;
-      totalBurn += dayBurn;
-
-      if (dayIntake > 0 || dayBurn > 0) {
-        chartData.push({
-          date: date.slice(5),
-          intake: dayIntake,
-          burn: dayBurn
+        (dietRecords || []).forEach(record => {
+          dayIntake += record.calories || 0;
+          dietCount++;
+          foodMap[record.name] = (foodMap[record.name] || 0) + 1;
         });
+
+        (exerciseRecords || []).forEach(record => {
+          dayBurn += record.calories || 0;
+          exerciseCount++;
+          exerciseMap[record.typeName] = (exerciseMap[record.typeName] || 0) + 1;
+        });
+
+        totalIntake += dayIntake;
+        totalBurn += dayBurn;
+
+        if (dayIntake > 0 || dayBurn > 0) {
+          chartData.push({
+            date: date.slice(5),
+            intake: dayIntake,
+            burn: dayBurn
+          });
+        }
       }
-    });
 
-    const daysWithRecord = dates.filter(d => {
-      return (storage.getDietRecords(d).length > 0 || storage.getExerciseRecords(d).length > 0);
-    }).length || 1;
+      const daysWithRecord = chartData.length || 1;
 
-    const topExercises = Object.entries(exerciseMap)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
+      const topExercises = Object.entries(exerciseMap)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
 
-    const topFoods = Object.entries(foodMap)
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
+      const topFoods = Object.entries(foodMap)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
 
-    this.setData({
-      overview: {
-        totalIntake,
-        totalBurn,
-        avgIntake: Math.round(totalIntake / daysWithRecord),
-        avgBurn: Math.round(totalBurn / daysWithRecord),
-        exerciseCount,
-        dietCount
-      },
-      chartData,
-      topExercises,
-      topFoods
-    });
+      this.setData({
+        overview: {
+          totalIntake,
+          totalBurn,
+          avgIntake: Math.round(totalIntake / daysWithRecord),
+          avgBurn: Math.round(totalBurn / daysWithRecord),
+          exerciseCount,
+          dietCount
+        },
+        chartData,
+        topExercises,
+        topFoods,
+        loading: false
+      });
 
-    if (chartData.length > 0) {
-      setTimeout(() => this.drawChart(), 300);
+      if (chartData.length > 0) {
+        setTimeout(() => this.drawChart(), 300);
+      }
+    } catch (err) {
+      console.error('加载统计失败:', err);
+      this.setData({ loading: false });
     }
   },
 
@@ -115,21 +122,12 @@ Page({
     const dates = [];
     const today = new Date();
 
-    if (days === -1) {
-      const allExerciseRecords = storage.getExerciseRecords();
-      const allDietRecords = storage.getDietRecords();
-      const allDates = new Set([
-        ...Object.keys(allExerciseRecords),
-        ...Object.keys(allDietRecords)
-      ]);
-      return Array.from(allDates).sort().reverse();
-    }
-
     for (let i = 0; i < days; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
       dates.push(util.formatDate(d));
     }
+    
     return dates.reverse();
   },
 

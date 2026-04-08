@@ -1,31 +1,22 @@
 const util = require('../../utils/util');
 const storage = require('../../utils/storage');
-const calc = require('../../utils/calc');
 
 Page({
   data: {
-    exerciseTypes: [
-      { key: 'running', name: '跑步', icon: '🏃' },
-      { key: 'walking', name: '快走', icon: '🚶' },
-      { key: 'swimming', name: '游泳', icon: '🏊' },
-      { key: 'cycling', name: '骑行', icon: '🚴' },
-      { key: 'rope_skipping', name: '跳绳', icon: '⚡' },
-      { key: 'yoga', name: '瑜伽', icon: '🧘' },
-      { key: 'badminton', name: '羽毛球', icon: '🏸' },
-      { key: 'basketball', name: '篮球', icon: '🏀' },
-      { key: 'push_up', name: '俯卧撑', icon: '💪' },
-      { key: 'plank', name: '平板支撑', icon: '📋' }
-    ],
+    exerciseTypes: [],
     selectedType: '',
+    selectedTypeData: null,
     duration: '',
     distance: '',
     previewCalories: 0,
     showDistance: false,
     todayRecords: [],
-    canSubmit: false
+    canSubmit: false,
+    loading: true
   },
 
   onLoad() {
+    this.loadExerciseTypes();
     this.loadTodayRecords();
   },
 
@@ -33,17 +24,45 @@ Page({
     this.loadTodayRecords();
   },
 
-  loadTodayRecords() {
-    const today = util.formatDate(new Date());
-    const records = storage.getExerciseRecords(today);
-    this.setData({ todayRecords: records });
+  async loadExerciseTypes() {
+    try {
+      const types = await storage.getExerciseTypes();
+      const formattedTypes = types.map(t => ({
+        key: t.key,
+        name: t.name,
+        icon: t.icon || '🏃',
+        met: t.met,
+        _id: t._id
+      }));
+
+      this.setData({
+        exerciseTypes: formattedTypes,
+        loading: false
+      });
+    } catch (err) {
+      console.error('加载运动类型失败:', err);
+      this.setData({ loading: false });
+    }
+  },
+
+  async loadTodayRecords() {
+    try {
+      const today = util.formatDate(new Date());
+      const records = await storage.getExerciseRecords(today);
+      this.setData({ todayRecords: records || [] });
+    } catch (err) {
+      console.error('加载今日记录失败:', err);
+    }
   },
 
   selectType(e) {
     const key = e.currentTarget.dataset.key;
+    const typeData = this.data.exerciseTypes.find(t => t.key === key);
     const showDistance = ['running', 'walking', 'cycling'].includes(key);
+
     this.setData({
       selectedType: key,
+      selectedTypeData: typeData,
       showDistance
     }, () => this.updatePreview());
   },
@@ -57,18 +76,22 @@ Page({
   },
 
   updatePreview() {
-    const { selectedType, duration } = this.data;
+    const { selectedType, selectedTypeData, duration } = this.data;
+    
     if (!selectedType || !duration || parseFloat(duration) <= 0) {
       this.setData({ previewCalories: 0, canSubmit: false });
       return;
     }
 
+    if (!selectedTypeData) {
+      this.setData({ previewCalories: 0, canSubmit: false });
+      return;
+    }
+
     const settings = storage.getSettings();
-    const calories = calc.calculateExerciseCalories(
-      selectedType,
-      parseFloat(duration),
-      settings.weight
-    );
+    const calories = Math.round(
+      selectedTypeData.met * settings.weight * (parseFloat(duration) / 60) * 10
+    ) / 10;
 
     this.setData({
       previewCalories: calories,
@@ -76,37 +99,44 @@ Page({
     });
   },
 
-  submitRecord() {
+  async submitRecord() {
     if (!this.data.canSubmit) return;
 
-    const { selectedType, duration, distance, previewCalories } = this.data;
-    const settings = storage.getSettings();
+    const { selectedType, selectedTypeData, duration, distance, previewCalories } = this.data;
 
-    const record = {
-      id: util.generateId(),
-      type: selectedType,
-      typeName: calc.EXERCISE_TYPES[selectedType].name,
-      duration: parseFloat(duration),
-      distance: distance ? parseFloat(distance) : null,
-      calories: previewCalories,
-      date: util.formatDate(new Date()),
-      createTime: Date.now()
-    };
+    wx.showLoading({ title: '保存中...' });
 
-    storage.saveExerciseRecord(record);
+    try {
+      const record = {
+        type: selectedType,
+        typeName: selectedTypeData.name,
+        duration: parseFloat(duration),
+        distance: distance ? parseFloat(distance) : null,
+        calories: previewCalories,
+        date: util.formatDate(new Date())
+      };
 
-    util.showToast('记录成功！');
+      await storage.saveExerciseRecord(record);
 
-    this.setData({
-      selectedType: '',
-      duration: '',
-      distance: '',
-      previewCalories: 0,
-      canSubmit: false,
-      showDistance: false
-    });
+      util.showToast('记录成功！');
 
-    this.loadTodayRecords();
+      this.setData({
+        selectedType: '',
+        selectedTypeData: null,
+        duration: '',
+        distance: '',
+        previewCalories: 0,
+        canSubmit: false,
+        showDistance: false
+      });
+
+      this.loadTodayRecords();
+    } catch (err) {
+      console.error('保存失败:', err);
+      util.showToast('保存失败，请重试');
+    } finally {
+      wx.hideLoading();
+    }
   },
 
   deleteRecord(e) {
@@ -116,11 +146,16 @@ Page({
     wx.showModal({
       title: '提示',
       content: '确定要删除这条记录吗？',
-      success: (res) => {
+      success: async (res) => {
         if (res.confirm) {
-          storage.deleteExerciseRecord(today, id);
-          util.showToast('已删除');
-          this.loadTodayRecords();
+          try {
+            await storage.deleteExerciseRecord(today, id);
+            util.showToast('已删除');
+            this.loadTodayRecords();
+          } catch (err) {
+            console.error('删除失败:', err);
+            util.showToast('删除失败');
+          }
         }
       }
     });

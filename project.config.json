@@ -1,25 +1,31 @@
 {
+  "miniprogramRoot": "./",
+  "cloudfunctionRoot": "cloudfunctions",
   "setting": {
+    "urlCheck": false,
     "es6": true,
-    "postcss": true,
-    "minified": true,
-    "uglifyFileName": false,
     "enhance": true,
-    "packNpmRelationList": [],
+    "postcss": true,
+    "preloadBackgroundData": false,
+    "minified": true,
+    "newFeature": true,
+    "autoAudits": false,
+    "coverView": true,
+    "showShadowRootInWxmlPanel": true,
+    "scopeDataCheck": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "uploadWithSourceMap": true,
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    },
-    "useCompilerPlugins": false,
-    "minifyWXML": true
-  },
-  "compileType": "miniprogram",
-  "simulatorPluginLibVersion": {},
-  "packOptions": {
-    "ignore": [],
-    "include": []
+    }
   },
   "appid": "wxf8adc6ba2681c30b",
-  "editorSetting": {}
+  "projectname": "一定自律",
+  "libVersion": "2.25.0",
+  "condition": {},
+  "cloudbaseRoot": "./cloudbaserc.json",
+  "description": "项目配置文件 - 【一定自律云】开发版"
 }

@@ -9,7 +9,8 @@ Page({
     totalBurn: 0,
     netCalories: 0,
     dailyGoal: 2000,
-    recentRecords: []
+    recentRecords: [],
+    loading: true
   },
 
   onLoad() {
@@ -39,32 +40,41 @@ Page({
     return '夜深了，注意休息 🌙';
   },
 
-  loadTodayData() {
-    const today = util.formatDate(new Date());
-    const settings = storage.getSettings();
-    const dietRecords = storage.getDietRecords(today);
-    const exerciseRecords = storage.getExerciseRecords(today);
+  async loadTodayData() {
+    try {
+      const today = util.formatDate(new Date());
+      const settings = storage.getSettings();
+      
+      const [dietRecords, exerciseRecords] = await Promise.all([
+        storage.getDietRecords(today),
+        storage.getExerciseRecords(today)
+      ]);
 
-    let totalIntake = 0;
-    let totalBurn = 0;
+      let totalIntake = 0;
+      let totalBurn = 0;
 
-    dietRecords.forEach(record => {
-      totalIntake += record.calories || 0;
-    });
+      dietRecords.forEach(record => {
+        totalIntake += record.calories || 0;
+      });
 
-    exerciseRecords.forEach(record => {
-      totalBurn += record.calories || 0;
-    });
+      exerciseRecords.forEach(record => {
+        totalBurn += record.calories || 0;
+      });
 
-    const recentRecords = this.mergeRecentRecords(dietRecords, exerciseRecords);
+      const recentRecords = this.mergeRecentRecords(dietRecords, exerciseRecords);
 
-    this.setData({
-      totalIntake,
-      totalBurn,
-      netCalories: totalIntake - totalBurn,
-      dailyGoal: settings.dailyCalorieGoal,
-      recentRecords
-    });
+      this.setData({
+        totalIntake,
+        totalBurn,
+        netCalories: totalIntake - totalBurn,
+        dailyGoal: settings.dailyCalorieGoal,
+        recentRecords,
+        loading: false
+      });
+    } catch (err) {
+      console.error('加载今日数据失败:', err);
+      this.setData({ loading: false });
+    }
   },
 
   mergeRecentRecords(dietRecords, exerciseRecords) {
@@ -72,7 +82,7 @@ Page({
 
     dietRecords.slice(0, 3).forEach(record => {
       merged.push({
-        id: record.id,
+        id: record._id || record.id,
         type: 'diet',
         name: record.name,
         calories: record.calories,
@@ -82,7 +92,7 @@ Page({
 
     exerciseRecords.slice(0, 3).forEach(record => {
       merged.push({
-        id: record.id,
+        id: record._id || record.id,
         type: 'exercise',
         name: record.typeName,
         calories: record.calories,

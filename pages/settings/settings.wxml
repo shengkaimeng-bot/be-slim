@@ -7,6 +7,7 @@
         <text class="motto">坚持记录，遇见更好的自己</text>
       </view>
     </view>
+    <view class="cloud-badge">☁️ 云开发版</view>
   </view>
 
   <view class="settings-group card">
@@ -36,6 +37,32 @@
   </view>
 
   <view class="settings-group card">
+    <view class="group-title">类型管理</view>
+
+    <view class="setting-item manage-item" bindtap="goToExerciseTypes">
+      <view class="manage-left">
+        <text class="manage-icon">🏃</text>
+        <text class="manage-label">运动类型管理</text>
+      </view>
+      <view class="manage-right">
+        <text class="manage-count">{{exerciseTypeCount}}种</text>
+        <text class="arrow">></text>
+      </view>
+    </view>
+
+    <view class="setting-item manage-item" bindtap="goToFoodManage">
+      <view class="manage-left">
+        <text class="manage-icon">🍽️</text>
+        <text class="manage-label">食物类型管理</text>
+      </view>
+      <view class="manage-right">
+        <text class="manage-count">{{foodTypeCount}}种</text>
+        <text class="arrow">></text>
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-group card">
     <view class="group-title">数据管理</view>
 
     <view class="setting-item" bindtap="showDataInfo">
@@ -59,8 +86,8 @@
     </view>
 
     <view class="about-info">
-      <text class="about-text">be-slim 是一款简易的健康管理小程序，帮助您记录每日运动量和饮食摄入热量。</text>
-      <text class="about-text" style="margin-top: 16rpx;">数据仅存储在本地设备，保护您的隐私安全。</text>
+      <text class="about-text">be-slim 云开发版 - 数据存储于云端，支持多设备同步</text>
+      <text class="about-text" style="margin-top: 16rpx;">可自定义运动类型和食物种类，打造专属健康管理工具。</text>
     </view>
   </view>
 </view>

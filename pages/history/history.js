@@ -7,7 +7,8 @@ Page({
     hasRecords: false,
     exerciseRecords: [],
     dietRecords: [],
-    daySummary: { intake: 0, burn: 0, net: 0 }
+    daySummary: { intake: 0, burn: 0, net: 0 },
+    loading: true
   },
 
   onLoad() {
@@ -22,32 +23,40 @@ Page({
     this.loadDayData(date);
   },
 
-  loadDayData(date) {
-    const exerciseRecords = storage.getExerciseRecords(date);
-    const dietRecords = storage.getDietRecords(date);
+  async loadDayData(date) {
+    try {
+      const [exerciseRecords, dietRecords] = await Promise.all([
+        storage.getExerciseRecords(date),
+        storage.getDietRecords(date)
+      ]);
 
-    let totalIntake = 0;
-    let totalBurn = 0;
+      let totalIntake = 0;
+      let totalBurn = 0;
 
-    dietRecords.forEach(record => {
-      record.createTimeStr = new Date(record.createTime).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-      totalIntake += record.calories || 0;
-    });
+      (dietRecords || []).forEach(record => {
+        record.createTimeStr = new Date(record.createTime).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        totalIntake += record.calories || 0;
+      });
 
-    exerciseRecords.forEach(record => {
-      record.createTimeStr = new Date(record.createTime).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-      totalBurn += record.calories || 0;
-    });
+      (exerciseRecords || []).forEach(record => {
+        record.createTimeStr = new Date(record.createTime).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        totalBurn += record.calories || 0;
+      });
 
-    this.setData({
-      hasRecords: (exerciseRecords.length > 0 || dietRecords.length > 0),
-      exerciseRecords,
-      dietRecords,
-      daySummary: {
-        intake: totalIntake,
-        burn: totalBurn,
-        net: totalIntake - totalBurn
-      }
-    });
+      this.setData({
+        hasRecords: ((exerciseRecords && exerciseRecords.length > 0) || (dietRecords && dietRecords.length > 0)),
+        exerciseRecords: exerciseRecords || [],
+        dietRecords: dietRecords || [],
+        daySummary: {
+          intake: totalIntake,
+          burn: totalBurn,
+          net: totalIntake - totalBurn
+        },
+        loading: false
+      });
+    } catch (err) {
+      console.error('加载数据失败:', err);
+      this.setData({ loading: false });
+    }
   }
 });

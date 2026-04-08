@@ -1,24 +1,25 @@
 const util = require('../../utils/util');
 const storage = require('../../utils/storage');
-const calc = require('../../utils/calc');
-const foodData = require('../../data/food');
 
 Page({
   data: {
     searchKeyword: '',
-    filteredFoods: foodData.FOOD_DATABASE,
+    filteredFoods: [],
     selectedFood: null,
-    mealTypes: foodData.MEAL_TYPES,
-    mealTypeNames: Object.values(foodData.MEAL_TYPES).map(m => m.name),
+    mealTypeNames: ['早餐', '午餐', '晚餐', '加餐'],
     mealTypeIndex: 0,
     amount: '',
     totalCalories: 0,
     currentAmount: 0,
     todayRecords: [],
-    canSubmit: false
+    canSubmit: false,
+    loading: true
   },
 
+  mealTypeKeys: ['breakfast', 'lunch', 'dinner', 'snack'],
+
   onLoad() {
+    this.loadFoodTypes();
     this.loadTodayRecords();
   },
 
@@ -26,19 +27,41 @@ Page({
     this.loadTodayRecords();
   },
 
-  loadTodayRecords() {
-    const today = util.formatDate(new Date());
-    const records = storage.getDietRecords(today);
-    this.setData({ todayRecords: records });
+  async loadFoodTypes() {
+    try {
+      const foods = await storage.getFoodTypes();
+      this.setData({
+        filteredFoods: foods,
+        loading: false
+      });
+    } catch (err) {
+      console.error('加载食物类型失败:', err);
+      this.setData({ loading: false });
+    }
   },
 
-  onSearchInput(e) {
+  async loadTodayRecords() {
+    try {
+      const today = util.formatDate(new Date());
+      const records = await storage.getDietRecords(today);
+      this.setData({ todayRecords: records || [] });
+    } catch (err) {
+      console.error('加载今日记录失败:', err);
+    }
+  },
+
+  async onSearchInput(e) {
     const keyword = e.detail.value;
-    const filtered = foodData.searchFood(keyword);
-    this.setData({
-      searchKeyword: keyword,
-      filteredFoods: filtered
-    });
+    
+    try {
+      const foods = await storage.getFoodTypes(keyword);
+      this.setData({
+        searchKeyword: keyword,
+        filteredFoods: foods
+      });
+    } catch (err) {
+      console.error('搜索失败:', err);
+    }
   },
 
   selectFood(e) {
@@ -88,9 +111,8 @@ Page({
       return;
     }
 
-    const calories = calc.calculateFoodCalories(
-      selectedFood.caloriesPer100g,
-      parseFloat(amount)
+    const calories = Math.round(
+      (selectedFood.caloriesPer100g / 100) * parseFloat(amount)
     );
 
     this.setData({
@@ -99,36 +121,43 @@ Page({
     });
   },
 
-  submitRecord() {
+  async submitRecord() {
     if (!this.data.canSubmit) return;
 
     const { selectedFood, mealTypeIndex, amount, totalCalories } = this.data;
-    const mealTypeKeys = Object.keys(foodData.MEAL_TYPES);
 
-    const record = {
-      id: util.generateId(),
-      name: selectedFood.name,
-      category: selectedFood.category,
-      amount: parseFloat(amount),
-      calories: totalCalories,
-      mealType: mealTypeKeys[mealTypeIndex],
-      mealTypeName: foodData.MEAL_TYPES[mealTypeKeys[mealTypeIndex]].name,
-      date: util.formatDate(new Date()),
-      createTime: Date.now()
-    };
+    wx.showLoading({ title: '保存中...' });
 
-    storage.saveDietRecord(record);
-    util.showToast('记录成功！');
+    try {
+      const record = {
+        name: selectedFood.name,
+        category: selectedFood.category,
+        amount: parseFloat(amount),
+        calories: totalCalories,
+        mealType: this.mealTypeKeys[mealTypeIndex],
+        mealTypeName: this.mealTypeNames[mealTypeIndex],
+        date: util.formatDate(new Date())
+      };
 
-    this.setData({
-      selectedFood: null,
-      amount: '',
-      totalCalories: 0,
-      currentAmount: 0,
-      canSubmit: false
-    });
+      await storage.saveDietRecord(record);
 
-    this.loadTodayRecords();
+      util.showToast('记录成功！');
+
+      this.setData({
+        selectedFood: null,
+        amount: '',
+        totalCalories: 0,
+        currentAmount: 0,
+        canSubmit: false
+      });
+
+      this.loadTodayRecords();
+    } catch (err) {
+      console.error('保存失败:', err);
+      util.showToast('保存失败，请重试');
+    } finally {
+      wx.hideLoading();
+    }
   },
 
   deleteRecord(e) {
@@ -138,11 +167,16 @@ Page({
     wx.showModal({
       title: '提示',
       content: '确定要删除这条记录吗？',
-      success: (res) => {
+      success: async (res) => {
         if (res.confirm) {
-          storage.deleteDietRecord(today, id);
-          util.showToast('已删除');
-          this.loadTodayRecords();
+          try {
+            await storage.deleteDietRecord(today, id);
+            util.showToast('已删除');
+            this.loadTodayRecords();
+          } catch (err) {
+            console.error('删除失败:', err);
+            util.showToast('删除失败');
+          }
         }
       }
     });
