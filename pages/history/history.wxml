@@ -1,0 +1,69 @@
+<view class="container">
+  <view class="date-picker card">
+    <picker mode="date" value="{{selectedDate}}" bindchange="onDateChange">
+      <view class="date-display flex-center">
+        <text class="date-icon">📅</text>
+        <text class="date-text">{{selectedDate}}</text>
+        <text class="change-hint">切换日期</text>
+      </view>
+    </picker>
+  </view>
+
+  <view class="summary-bar card" wx:if="{{hasRecords}}">
+    <view class="summary-item">
+      <text class="summary-label">摄入</text>
+      <text class="summary-value intake">{{daySummary.intake}} kcal</text>
+    </view>
+    <view class="summary-divider"></view>
+    <view class="summary-item">
+      <text class="summary-label">消耗</text>
+      <text class="summary-value burn">{{daySummary.burn}} kcal</text>
+    </view>
+    <view class="summary-divider"></view>
+    <view class="summary-item">
+      <text class="summary-label">净热量</text>
+      <text class="summary-value {{daySummary.net > 0 ? 'intake' : daySummary.net < 0 ? 'burn' : ''}}">{{daySummary.net}} kcal</text>
+    </view>
+  </view>
+
+  <view class="records-section" wx:if="{{hasRecords}}">
+    <view class="section-title" wx:if="{{exerciseRecords.length > 0}}">🏃 运动记录</view>
+    <view class="record-list">
+      <view class="record-card card" wx:for="{{exerciseRecords}}" wx:key="id">
+        <view class="record-header">
+          <text class="record-type exercise-type">{{item.typeName}}</text>
+          <text class="record-time">{{item.createTimeStr}}</text>
+        </view>
+        <view class="record-body">
+          <view class="record-detail">
+            <text class="detail-text">时长：{{item.duration}} 分钟</text>
+            <text class="detail-text" wx:if="{{item.distance}}">距离：{{item.distance}} 公里</text>
+          </view>
+          <text class="record-calories burn-color">-{{item.calories}} kcal</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-title" wx:if="{{dietRecords.length > 0}}" style="margin-top: 30rpx;">🍽️ 饮食记录</view>
+    <view class="record-list">
+      <view class="record-card card" wx:for="{{dietRecords}}" wx:key="id">
+        <view class="record-header">
+          <text class="record-name">{{item.name}}</text>
+          <text class="meal-tag">{{item.mealTypeName}}</text>
+        </view>
+        <view class="record-body">
+          <view class="record-detail">
+            <text class="detail-text">份量：{{item.amount}}g</text>
+          </view>
+          <text class="record-calories intake-color">+{{item.calories}} kcal</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:else>
+    <image src="/images/empty.png" mode="aspectFit" class="empty-image"></image>
+    <text class="empty-text">该日期暂无记录</text>
+    <text class="empty-hint">去首页添加运动或饮食记录吧！</text>
+  </view>
+</view>

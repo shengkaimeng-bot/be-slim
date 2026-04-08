@@ -1,0 +1,90 @@
+<view class="container">
+  <view class="search-section card">
+    <input
+      class="search-input"
+      placeholder="搜索食物名称..."
+      value="{{searchKeyword}}"
+      bindinput="onSearchInput"
+      focus="{{false}}"
+    />
+  </view>
+
+  <view class="food-library card" wx:if="{{!selectedFood}}">
+    <view class="form-title">食物库</view>
+    <view class="food-category" wx:for="{{filteredFoods}}" wx:key="id" bindtap="selectFood" data-food="{{item}}">
+      <view class="food-info">
+        <text class="food-name">{{item.name}}</text>
+        <text class="food-category-tag">{{item.category}}</text>
+      </view>
+      <view class="food-calories">
+        <text class="calorie-value">{{item.caloriesPer100g}}</text>
+        <text class="calorie-unit">kcal/100g</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="detail-card card" wx:if="{{selectedFood}}">
+    <view class="detail-header flex-between">
+      <text class="food-title">{{selectedFood.name}}</text>
+      <text class="change-btn" bindtap="changeFood">更换</text>
+    </view>
+
+    <view class="detail-info">
+      <text class="info-category">{{selectedFood.category}} · {{selectedFood.caloriesPer100g}} kcal/100g</text>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">用餐时段</text>
+      <picker mode="selector" range="{{mealTypeNames}}" value="{{mealTypeIndex}}" bindchange="onMealTypeChange">
+        <view class="picker-value">{{mealTypeNames[mealTypeIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">摄入份量</text>
+      <input
+        class="form-input"
+        type="digit"
+        placeholder="请输入克数"
+        value="{{amount}}"
+        bindinput="onAmountInput"
+      />
+      <text class="form-unit">克</text>
+    </view>
+
+    <view class="quick-amounts">
+      <text
+        class="amount-tag {{currentAmount === item ? 'active' : ''}}"
+        wx:for="{{[50, 100, 150, 200, 250, 300]}}"
+        wx:key="*this"
+        bindtap="setQuickAmount"
+        data-amount="{{item}}"
+      >{{item}}g</text>
+    </view>
+
+    <view class="calorie-preview">
+      <text class="preview-label">摄入热量</text>
+      <text class="preview-value intake-color">{{totalCalories}} kcal</text>
+    </view>
+
+    <button class="submit-btn btn-danger {{canSubmit ? '' : 'disabled'}}" bindtap="submitRecord" disabled="{{!canSubmit}}">
+      添加记录
+    </button>
+  </view>
+
+  <view class="today-records card" wx:if="{{todayRecords.length > 0}}">
+    <view class="form-title">今日饮食记录</view>
+    <view class="record-list">
+      <view class="record-item" wx:for="{{todayRecords}}" wx:key="id">
+        <view class="record-info">
+          <text class="record-name">{{item.name}}</text>
+          <text class="record-detail">{{item.mealTypeName}} · {{item.amount}}g</text>
+        </view>
+        <view class="record-right">
+          <text class="record-calories intake-color">+{{item.calories}} kcal</text>
+          <text class="delete-btn" catchtap="deleteRecord" data-id="{{item.id}}">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

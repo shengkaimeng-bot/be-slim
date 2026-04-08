@@ -1,0 +1,66 @@
+<view class="container">
+  <view class="user-header card">
+    <view class="avatar-section">
+      <image src="/images/avatar-default.png" mode="aspectFill" class="avatar"></image>
+      <view class="user-info">
+        <text class="username">健康达人</text>
+        <text class="motto">坚持记录，遇见更好的自己</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="settings-group card">
+    <view class="group-title">个人信息</view>
+
+    <view class="setting-item">
+      <text class="setting-label">体重 (kg)</text>
+      <input
+        class="setting-input"
+        type="digit"
+        value="{{settings.weight}}"
+        bindinput="onWeightChange"
+      />
+    </view>
+
+    <view class="setting-item">
+      <text class="setting-label">每日热量目标 (kcal)</text>
+      <input
+        class="setting-input"
+        type="number"
+        value="{{settings.dailyCalorieGoal}}"
+        bindinput="onGoalChange"
+      />
+    </view>
+
+    <button class="save-btn btn-primary" bindtap="saveSettings">保存设置</button>
+  </view>
+
+  <view class="settings-group card">
+    <view class="group-title">数据管理</view>
+
+    <view class="setting-item" bindtap="showDataInfo">
+      <text class="setting-label">数据统计</text>
+      <text class="setting-value">{{dataStats}}</text>
+      <text class="arrow">></text>
+    </view>
+
+    <view class="setting-item danger" bindtap="clearData">
+      <text class="setting-label danger-text">清除所有数据</text>
+      <text class="danger-hint">⚠️ 不可恢复</text>
+    </view>
+  </view>
+
+  <view class="settings-group card">
+    <view class="group-title">关于</view>
+
+    <view class="setting-item">
+      <text class="setting-label">版本号</text>
+      <text class="setting-value">{{version}}</text>
+    </view>
+
+    <view class="about-info">
+      <text class="about-text">be-slim 是一款简易的健康管理小程序，帮助您记录每日运动量和饮食摄入热量。</text>
+      <text class="about-text" style="margin-top: 16rpx;">数据仅存储在本地设备，保护您的隐私安全。</text>
+    </view>
+  </view>
+</view>

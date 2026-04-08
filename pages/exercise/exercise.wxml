@@ -1,0 +1,70 @@
+<view class="container">
+  <view class="form-card card">
+    <view class="form-title">选择运动类型</view>
+    <view class="type-grid">
+      <view
+        class="type-item {{selectedType === item.key ? 'selected' : ''}}"
+        wx:for="{{exerciseTypes}}"
+        wx:key="key"
+        bindtap="selectType"
+        data-key="{{item.key}}"
+      >
+        <text class="type-icon">{{item.icon}}</text>
+        <text class="type-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-card card">
+    <view class="form-title">运动详情</view>
+
+    <view class="form-item">
+      <text class="form-label">运动时长</text>
+      <input
+        class="form-input"
+        type="digit"
+        placeholder="请输入运动时长"
+        value="{{duration}}"
+        bindinput="onDurationInput"
+      />
+      <text class="form-unit">分钟</text>
+    </view>
+
+    <view class="form-item" wx:if="{{showDistance}}">
+      <text class="form-label">运动距离（可选）</text>
+      <input
+        class="form-input"
+        type="digit"
+        placeholder="请输入距离"
+        value="{{distance}}"
+        bindinput="onDistanceInput"
+      />
+      <text class="form-unit">公里</text>
+    </view>
+
+    <view class="calorie-preview" wx:if="{{previewCalories > 0}}">
+      <text class="preview-label">预计消耗热量</text>
+      <text class="preview-value">{{previewCalories}} kcal</text>
+    </view>
+  </view>
+
+  <view class="form-card card" wx:if="{{todayRecords.length > 0}}">
+    <view class="form-title">今日运动记录</view>
+    <view class="record-list">
+      <view class="record-item" wx:for="{{todayRecords}}" wx:key="id">
+        <view class="record-info">
+          <text class="record-name">{{item.typeName}}</text>
+          <text class="record-detail">{{item.duration}}分钟 {{item.distance ? item.distance + 'km' : ''}}</text>
+        </view>
+        <view class="record-right">
+          <text class="record-calories">-{{item.calories}} kcal</text>
+          <text class="delete-btn" catchtap="deleteRecord" data-id="{{item.id}}">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <button class="submit-btn btn-primary {{canSubmit ? '' : 'disabled'}}" bindtap="submitRecord" disabled="{{!canSubmit}}">
+    保存记录
+  </button>
+</view>

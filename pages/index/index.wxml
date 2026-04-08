@@ -1,0 +1,71 @@
+<view class="container">
+  <view class="header">
+    <text class="date-text">{{currentDate}}</text>
+    <text class="greeting">{{greetingText}}</text>
+  </view>
+
+  <view class="summary-card card">
+    <view class="summary-title">今日热量概览</view>
+    <view class="calorie-circle">
+      <view class="circle-outer">
+        <view class="circle-inner">
+          <text class="net-calories {{netCalories > 0 ? 'positive' : netCalories < 0 ? 'negative' : ''}}">{{netCalories}}</text>
+          <text class="unit">kcal</text>
+        </view>
+      </view>
+    </view>
+    <view class="summary-details">
+      <view class="detail-item">
+        <text class="detail-label intake">摄入</text>
+        <text class="detail-value intake">{{totalIntake}} kcal</text>
+      </view>
+      <view class="detail-divider"></view>
+      <view class="detail-item">
+        <text class="detail-label burn">消耗</text>
+        <text class="detail-value burn">{{totalBurn}} kcal</text>
+      </view>
+      <view class="detail-divider"></view>
+      <view class="detail-item">
+        <text class="detail-label goal">目标</text>
+        <text class="detail-value goal">{{dailyGoal}} kcal</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="quick-actions">
+    <view class="action-btn" bindtap="goToExercise">
+      <image src="/images/exercise-icon.png" mode="aspectFit" class="action-icon"></image>
+      <text class="action-text">记录运动</text>
+    </view>
+    <view class="action-btn" bindtap="goToDiet">
+      <image src="/images/diet-icon.png" mode="aspectFit" class="action-icon"></image>
+      <text class="action-text">记录饮食</text>
+    </view>
+  </view>
+
+  <view class="recent-section">
+    <view class="section-header flex-between">
+      <text class="section-title">今日记录</text>
+      <text class="see-more" bindtap="goToHistory">查看全部 ></text>
+    </view>
+
+    <view class="recent-list" wx:if="{{recentRecords.length > 0}}">
+      <view class="record-item card" wx:for="{{recentRecords}}" wx:key="id">
+        <view class="record-left">
+          <text class="record-type-icon {{item.type === 'exercise' ? 'exercise-bg' : 'diet-bg'}}">{{item.type === 'exercise' ? '🏃' : '🍽️'}}</text>
+          <view class="record-info">
+            <text class="record-name">{{item.name}}</text>
+            <text class="record-time">{{item.time}}</text>
+          </view>
+        </view>
+        <view class="record-right">
+          <text class="record-calories {{item.type === 'diet' ? 'intake-color' : 'burn-color'}}">{{item.type === 'diet' ? '+' : '-'}}{{item.calories}} kcal</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:else>
+      <text class="empty-text">暂无记录，点击上方按钮开始记录吧！</text>
+    </view>
+  </view>
+</view>

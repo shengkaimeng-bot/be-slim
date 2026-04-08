@@ -1,0 +1,82 @@
+<view class="container">
+  <view class="period-selector card">
+    <view
+      class="period-item {{currentPeriod === item.value ? 'active' : ''}}"
+      wx:for="{{periods}}"
+      wx:key="value"
+      bindtap="switchPeriod"
+      data-period="{{item.value}}"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="overview-cards">
+    <view class="overview-card card intake-card">
+      <text class="card-label">总摄入</text>
+      <text class="card-value">{{overview.totalIntake}}</text>
+      <text class="card-unit">kcal</text>
+    </view>
+    <view class="overview-card card burn-card">
+      <text class="card-label">总消耗</text>
+      <text class="card-value">{{overview.totalBurn}}</text>
+      <text class="card-unit">kcal</text>
+    </view>
+  </view>
+
+  <view class="chart-section card">
+    <view class="section-header flex-between">
+      <text class="section-title">热量趋势</text>
+      <text class="chart-legend">
+        <text class="legend-item intake">— 摄入</text>
+        <text class="legend-item burn">— 消耗</text>
+      </text>
+    </view>
+
+    <view class="chart-container" wx:if="{{chartData.length > 0}}">
+      <canvas canvas-id="trendChart" id="trendChart" class="chart-canvas"></canvas>
+    </view>
+    <view class="empty-chart" wx:else>
+      <text class="empty-text">暂无数据，开始记录后查看统计</text>
+    </view>
+  </view>
+
+  <view class="stats-grid">
+    <view class="stat-card card">
+      <text class="stat-label">平均日摄入</text>
+      <text class="stat-value">{{overview.avgIntake}} kcal</text>
+    </view>
+    <view class="stat-card card">
+      <text class="stat-label">平均日消耗</text>
+      <text class="stat-value">{{overview.avgBurn}} kcal</text>
+    </view>
+    <view class="stat-card card">
+      <text class="stat-label">运动次数</text>
+      <text class="stat-value">{{overview.exerciseCount}} 次</text>
+    </view>
+    <view class="stat-card card">
+      <text class="stat-label">饮食记录数</text>
+      <text class="stat-value">{{overview.dietCount}} 条</text>
+    </view>
+  </view>
+
+  <view class="ranking-section card" wx:if="{{topExercises.length > 0 || topFoods.length > 0}}">
+    <view class="section-title" style="margin-bottom: 20rpx;">🏆 热门排行</view>
+
+    <view class="ranking-list" wx:if="{{topExercises.length > 0}}">
+      <text class="ranking-subtitle">最常做的运动</text>
+      <view class="ranking-item" wx:for="{{topExercises}}" wx:key="name">
+        <text class="rank-num {{index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : ''}}">{{index + 1}}</text>
+        <text class="rank-name">{{item.name}}</text>
+        <text class="rank-count">{{item.count}}次</text>
+      </view>
+    </view>
+
+    <view class="ranking-list" wx:if="{{topFoods.length > 0}}">
+      <text class="ranking-subtitle">最爱吃的食物</text>
+      <view class="ranking-item" wx:for="{{topFoods}}" wx:key="name">
+        <text class="rank-num {{index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : ''}}">{{index + 1}}</text>
+        <text class="rank-name">{{item.name}}</text>
+        <text class="rank-count">{{item.count}}次</text>
+      </view>
+    </view>
+  </view>
+</view>

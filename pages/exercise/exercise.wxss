@@ -1,0 +1,166 @@
+.container {
+  padding-bottom: 40rpx;
+}
+
+.form-card {
+  margin-bottom: 24rpx;
+}
+
+.form-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333333;
+  margin-bottom: 24rpx;
+}
+
+.type-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.type-item {
+  width: calc(33.33% - 14rpx);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28rpx 16rpx;
+  background: #f8f8f8;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s ease;
+}
+
+.type-item.selected {
+  background: rgba(7, 193, 96, 0.1);
+  border-color: #07C160;
+}
+
+.type-icon {
+  font-size: 44rpx;
+  margin-bottom: 10rpx;
+}
+
+.type-name {
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.type-item.selected .type-name {
+  color: #07C160;
+  font-weight: 500;
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.form-label {
+  font-size: 28rpx;
+  color: #333333;
+  width: 220rpx;
+  flex-shrink: 0;
+}
+
+.form-input {
+  flex: 1;
+  font-size: 28rpx;
+  padding: 8rpx 0;
+  text-align: right;
+}
+
+.form-unit {
+  font-size: 26rpx;
+  color: #999999;
+  margin-left: 16rpx;
+  width: 80rpx;
+}
+
+.calorie-preview {
+  background: linear-gradient(135deg, rgba(78, 205, 196, 0.1) 0%, rgba(7, 193, 96, 0.1) 100%);
+  border-radius: 12rpx;
+  padding: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20rpx;
+}
+
+.preview-label {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.preview-value {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #4ECDC4;
+}
+
+.record-list {
+  max-height: 400rpx;
+  overflow-y: auto;
+}
+
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.record-info {
+  flex: 1;
+}
+
+.record-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333333;
+  display: block;
+  margin-bottom: 6rpx;
+}
+
+.record-detail {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.record-right {
+  display: flex;
+  align-items: center;
+}
+
+.record-calories {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #4ECDC4;
+  margin-right: 20rpx;
+}
+
+.delete-btn {
+  font-size: 24rpx;
+  color: #FF6B6B;
+  padding: 8rpx 16rpx;
+}
+
+.submit-btn {
+  width: 90%;
+  margin: 40rpx auto 0;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 44rpx;
+  box-shadow: 0 8rpx 24rpx rgba(7, 193, 96, 0.3);
+}
+
+.submit-btn.disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}

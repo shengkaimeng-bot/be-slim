@@ -1,0 +1,252 @@
+.container {
+  padding-bottom: 30rpx;
+}
+
+.header {
+  padding: 40rpx 20rpx 20rpx;
+}
+
+.date-text {
+  font-size: 28rpx;
+  color: #999999;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.greeting {
+  font-size: 44rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+.summary-card {
+  margin-top: 20rpx;
+}
+
+.summary-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 30rpx;
+  color: #333333;
+}
+
+.calorie-circle {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30rpx;
+}
+
+.circle-outer {
+  width: 280rpx;
+  height: 280rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #07C160 0%, #4ECDC4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(7, 193, 96, 0.3);
+}
+
+.circle-inner {
+  width: 240rpx;
+  height: 240rpx;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.net-calories {
+  font-size: 56rpx;
+  font-weight: bold;
+  color: #07C160;
+}
+
+.net-calories.positive {
+  color: #FF6B6B;
+}
+
+.net-calories.negative {
+  color: #4ECDC4;
+}
+
+.unit {
+  font-size: 24rpx;
+  color: #999999;
+  margin-top: 4rpx;
+}
+
+.summary-details {
+  display: flex;
+  justify-content: space-around;
+  padding: 20rpx 0;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.detail-label {
+  font-size: 26rpx;
+  color: #666666;
+  margin-bottom: 8rpx;
+}
+
+.detail-value {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.detail-label.intake,
+.detail-value.intake {
+  color: #FF6B6B;
+}
+
+.detail-label.burn,
+.detail-value.burn {
+  color: #4ECDC4;
+}
+
+.detail-label.goal,
+.detail-value.goal {
+  color: #07C160;
+}
+
+.detail-divider {
+  width: 2rpx;
+  height: 60rpx;
+  background: #e0e0e0;
+}
+
+.quick-actions {
+  display: flex;
+  justify-content: space-around;
+  margin: 30rpx 0;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30rpx 50rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+  width: 280rpx;
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.action-icon {
+  width: 80rpx;
+  height: 80rpx;
+  margin-bottom: 16rpx;
+}
+
+.action-text {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333333;
+}
+
+.recent-section {
+  margin-top: 20rpx;
+}
+
+.section-header {
+  padding: 0 10rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+.see-more {
+  font-size: 26rpx;
+  color: #07C160;
+}
+
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 30rpx;
+  margin-bottom: 16rpx;
+}
+
+.record-left {
+  display: flex;
+  align-items: center;
+}
+
+.record-type-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f5f5;
+}
+
+.exercise-bg {
+  background: rgba(78, 205, 196, 0.15);
+}
+
+.diet-bg {
+  background: rgba(255, 107, 107, 0.15);
+}
+
+.record-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.record-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333333;
+  margin-bottom: 6rpx;
+}
+
+.record-time {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.record-calories {
+  font-size: 30rpx;
+  font-weight: bold;
+}
+
+.intake-color {
+  color: #FF6B6B;
+}
+
+.burn-color {
+  color: #4ECDC4;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60rpx 0;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999999;
+}
